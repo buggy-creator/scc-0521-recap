@@ -286,7 +286,7 @@
     const m = text.match(/setResponse\(([\s\S]+?)\);?\s*$/);
     if (!m) throw new Error('Sheets 응답 파싱 실패');
     const data = JSON.parse(m[1]);
-    return (data.table.rows || []).map(r => (r.c || []).map(c => c ? (c.v ?? '') : ''));
+    return (data.table.rows || []).map(r => (r.c || []).map(c => c ? (c.v ?? c.f ?? '') : ''));
   }
 
   function parseSheet(rows) {
