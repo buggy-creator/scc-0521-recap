@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, initial-scale=1" />
+<title>0521 세계 접근성의 날 챌린지 — 결산</title>
+<meta property="og:title" content="0521 세계 접근성의 날 챌린지 — 결산" />
+<meta property="og:description" content="계단뿌셔클럽 크러셔들이 함께 정복한 5월 21일의 발자취" />
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  :root {
+    --bg: #f4f5f7;
+    --card: #fff;
+    --text: #1a1a1a;
+    --sub: #888;
+    --line: #e5e7eb;
+    --line-2: #f3f4f6;
+    --accent: #0C76F7;
+    --accent-dark: #0A5FCC;
+    --accent-soft: #e8f1ff;
+    --gold: #f59e0b;
+    --silver: #94a3b8;
+    --bronze: #b45309;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body {
+    background: #e9ecef;
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Apple SD Gothic Neo', sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 24px 0;
+  }
+
+  .canvas {
+    width: 1080px;
+    background: var(--bg);
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.18);
+  }
+
+  .header {
+    background: linear-gradient(135deg, var(--accent-dark), var(--accent));
+    color: #fff;
+    padding: 80px 72px 88px;
+    text-align: center;
+  }
+  .header h1 { font-size: 30px; font-weight: 600; opacity: 0.85; letter-spacing: 3px; }
+  .header h2 { font-size: 60px; font-weight: 800; margin-top: 12px; letter-spacing: -1px; }
+  .header .date { margin-top: 16px; font-size: 26px; opacity: 0.9; font-weight: 500; }
+
+  .content { padding: 40px 56px 48px; }
+
+  .card {
+    background: var(--card);
+    border-radius: 24px;
+    padding: 40px 44px;
+    margin-bottom: 28px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  }
+  .card-title {
+    font-size: 24px; font-weight: 700; color: var(--sub);
+    margin-bottom: 22px; display: flex; align-items: center; gap: 10px;
+  }
+  .card-title .ico { font-size: 28px; }
+
+  .hero-card {
+    text-align: center; padding: 48px 44px;
+    background: linear-gradient(135deg, #ffffff 0%, var(--accent-soft) 100%);
+    border: 1px solid var(--accent-soft);
+  }
+  .hero-card .label { font-size: 26px; font-weight: 700; color: var(--accent); letter-spacing: -0.5px; }
+  .hero-card .big {
+    font-size: 180px; font-weight: 900; color: var(--text); line-height: 1;
+    letter-spacing: -6px; margin: 14px 0 6px; font-variant-numeric: tabular-nums;
+  }
+  .hero-card .big .unit { font-size: 64px; font-weight: 700; color: var(--sub); margin-left: 6px; letter-spacing: -1px; }
+  .hero-card .goal-line { font-size: 24px; color: var(--sub); font-weight: 600; }
+  .hero-card .pct {
+    display: inline-block; margin-top: 18px; padding: 10px 28px;
+    background: var(--accent); color: #fff; border-radius: 999px;
+    font-size: 30px; font-weight: 800; letter-spacing: -0.5px;
+  }
+
+  .kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 28px; }
+  .kpi { background: var(--card); border-radius: 20px; padding: 28px 32px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+  .kpi .k-label { font-size: 19px; color: var(--sub); font-weight: 600; margin-bottom: 12px; line-height: 1.3; }
+  .kpi .k-label .k-sub { display: block; font-size: 14px; color: #b5b5b5; font-weight: 500; margin-top: 2px; }
+  .kpi .k-value { font-size: 44px; font-weight: 800; color: var(--text); letter-spacing: -1px; line-height: 1; font-variant-numeric: tabular-nums; }
+  .kpi .k-value .unit { font-size: 20px; color: var(--sub); font-weight: 600; margin-left: 4px; letter-spacing: 0; }
+
+  .chart-wrap { height: 320px; position: relative; }
+
+  .mix-row { margin-bottom: 18px; }
+  .mix-row:last-child { margin-bottom: 0; }
+  .mix-head { display: flex; justify-content: space-between; font-size: 20px; font-weight: 600; margin-bottom: 8px; }
+  .mix-head .label { color: var(--text); }
+  .mix-head .val { color: var(--accent); font-variant-numeric: tabular-nums; }
+  .mix-bar { height: 16px; background: var(--line); border-radius: 999px; overflow: hidden; }
+  .mix-fill { height: 100%; background: linear-gradient(90deg, var(--accent-dark), var(--accent)); border-radius: 999px; width: 0%; transition: width 700ms cubic-bezier(0.22, 1, 0.36, 1); }
+
+  .top-list { display: flex; flex-direction: column; gap: 14px; }
+  .top-row { display: flex; align-items: center; gap: 22px; padding: 22px 26px; border-radius: 18px; background: var(--line-2); }
+  .top-row.r1 { background: linear-gradient(135deg, #fff7e6 0%, #fff 100%); border: 1px solid #ffe1a8; padding: 32px 30px; }
+  .top-row.r2 { background: linear-gradient(135deg, #f3f5f8 0%, #fff 100%); border: 1px solid #d8dde4; }
+  .top-row.r3 { background: linear-gradient(135deg, #fbeee0 0%, #fff 100%); border: 1px solid #e7c9a8; }
+  .badge { width: 64px; height: 64px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 28px; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .top-row.r1 .badge { background: var(--gold); width: 84px; height: 84px; font-size: 36px; box-shadow: 0 4px 16px rgba(245, 158, 11, 0.35); }
+  .top-row.r2 .badge { background: var(--silver); width: 72px; height: 72px; font-size: 32px; }
+  .top-row.r3 .badge { background: var(--bronze); width: 68px; height: 68px; font-size: 30px; }
+  .top-row.r4 .badge, .top-row.r5 .badge { background: #cbd5e1; color: #475569; }
+  .top-name { flex: 1; font-size: 30px; font-weight: 700; color: var(--text); letter-spacing: -0.5px; }
+  .top-row.r1 .top-name { font-size: 40px; }
+  .top-cnt { font-size: 32px; font-weight: 800; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .top-row.r1 .top-cnt { font-size: 44px; }
+  .top-cnt .u { font-size: 20px; color: var(--sub); font-weight: 600; margin-left: 4px; }
+
+  .region-wrap { display: grid; grid-template-columns: 540px 1fr; gap: 32px; align-items: center; }
+  .map-svg { width: 100%; height: auto; display: block; }
+  .map-svg path { transition: fill 200ms ease; cursor: default; stroke: #fff; stroke-width: 1.2; }
+  .region-list { display: flex; flex-direction: column; gap: 10px; }
+  .region-row { display: grid; grid-template-columns: 130px 1fr 70px; align-items: center; gap: 12px; font-size: 18px; }
+  .region-row .rname { font-weight: 600; color: var(--text); }
+  .region-row .rbar-wrap { height: 12px; background: var(--line); border-radius: 999px; overflow: hidden; }
+  .region-row .rbar { height: 100%; background: linear-gradient(90deg, var(--accent-dark), var(--accent)); border-radius: 999px; width: 0%; transition: width 600ms ease; }
+  .region-row .rcnt { text-align: right; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .region-row.zero .rname { color: #bbb; }
+  .region-row.zero .rcnt { color: #ccc; }
+  .map-legend { font-size: 14px; color: var(--sub); margin-top: 8px; text-align: center; }
+
+  .thanks-card {
+    background: linear-gradient(135deg, var(--accent-dark) 0%, var(--accent) 100%);
+    color: #fff; border: none; box-shadow: 0 6px 24px rgba(12, 118, 247, 0.3); text-align: center;
+  }
+  .thanks-card .ico-big { font-size: 56px; margin-bottom: 14px; }
+  .thanks-card .title { font-size: 36px; font-weight: 800; letter-spacing: -1px; margin-bottom: 16px; }
+  .thanks-card .body { font-size: 22px; line-height: 1.6; opacity: 0.95; font-weight: 500; }
+
+  .footer {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 24px 0 0; border-top: 1px solid var(--line);
+  }
+  .updated { font-size: 20px; color: var(--sub); }
+  .updated b { color: var(--text); font-weight: 600; }
+  button.refresh {
+    appearance: none; border: none; cursor: pointer;
+    width: 60px; height: 60px; border-radius: 50%;
+    background: var(--accent); color: #fff; font-size: 26px;
+    box-shadow: 0 4px 16px rgba(12, 118, 247, 0.35);
+    display: flex; align-items: center; justify-content: center;
+    transition: transform 120ms ease, background 120ms ease;
+    font-family: inherit;
+  }
+  button.refresh:hover { background: var(--accent-dark); }
+  button.refresh:active { transform: scale(0.92); }
+  button.refresh[disabled] { opacity: 0.7; cursor: progress; }
+  .spin { animation: spin 0.8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .floating-refresh { position: fixed; right: 24px; bottom: 24px; z-index: 50; }
+
+  .note { font-size: 16px; color: var(--sub); line-height: 1.5; padding: 0 4px; margin-bottom: 20px; }
+
+  .loading {
+    text-align: center; padding: 80px 20px; color: var(--sub); font-size: 22px;
+  }
+
+  @media (max-width: 1100px) {
+    .canvas { transform: scale(0.5); transform-origin: top center; margin-bottom: -50vh; }
+    body { padding-bottom: 60px; }
+    .floating-refresh { right: 12px; bottom: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="canvas" id="canvas">
+  <div class="header">
+    <h1>계단뿌셔클럽</h1>
+    <h2>오늘 함께 해낸 결과</h2>
+    <div class="date">2026.05.21 (목) · 세계 접근성의 날 챌린지 결산</div>
+  </div>
+
+  <div class="content">
+
+    <div id="loading" class="loading">데이터를 불러오는 중…</div>
+
+    <div id="main" style="display:none">
+      <div class="card hero-card">
+        <div class="label" id="heroLabel">🎉 함께 정복한 장소</div>
+        <div class="big"><span id="heroTotal">—</span><span class="unit">개</span></div>
+        <div class="goal-line">목표 <b id="heroGoal">1,042</b>개 중 <span id="heroPct">—%</span></div>
+        <div class="pct" id="heroStatus">달성 중</div>
+      </div>
+
+      <div class="kpis">
+        <div class="kpi">
+          <div class="k-label">참여 크러셔 <span class="k-sub">(챌린지 입장)</span></div>
+          <div class="k-value"><span id="kpiParticipants">—</span><span class="unit">명</span></div>
+        </div>
+        <div class="kpi">
+          <div class="k-label">등록한 크러셔 <span class="k-sub">(1건 이상)</span></div>
+          <div class="k-value"><span id="kpiContributors">—</span><span class="unit">명</span></div>
+        </div>
+        <div class="kpi">
+          <div class="k-label">1인 평균 <span class="k-sub">(등록 크러셔 기준)</span></div>
+          <div class="k-value"><span id="kpiAvg">—</span><span class="unit">개</span></div>
+        </div>
+        <div class="kpi">
+          <div class="k-label">황금 시간 <span class="k-sub">(가장 바빴던 한 시간)</span></div>
+          <div class="k-value"><span id="kpiPeak">—</span><span class="unit">시 · </span><span id="kpiPeakCnt">—</span><span class="unit">개</span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="ico">📈</span> 시간당 등록 추이</div>
+        <div class="chart-wrap"><canvas id="hourlyChart"></canvas></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="ico">🧩</span> 우리가 등록한 것들</div>
+        <div id="contentMix"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="ico">🗺️</span> 지역별 정복 분포</div>
+        <div class="region-wrap">
+          <div>
+            <svg id="koreaMap" class="map-svg" viewBox="0 0 800 920"></svg>
+            <div class="map-legend">색이 진할수록 더 많이 정복한 지역</div>
+          </div>
+          <div class="region-list" id="regionList"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="ico">🥇</span> Top 5 정복 크러셔</div>
+        <div class="top-list" id="topList"></div>
+      </div>
+
+      <div class="card thanks-card">
+        <div class="ico-big">💙</div>
+        <div class="title">우리가 켠 접근성의 불빛</div>
+        <div class="body">
+          오늘 등록된 모든 장소에는<br/>
+          누군가의 다음 발걸음이 더 가벼워질 가능성이 담겨 있어요.<br/><br/>
+          함께해 주신 모든 크러셔께 감사드립니다.
+        </div>
+      </div>
+
+      <div class="note">
+        ※ 데이터는 BigQuery에서 5분 주기로 적재됩니다. 실시간 앱 수치와 수 분 차이가 있을 수 있어요.
+      </div>
+
+      <div class="footer">
+        <span class="updated">마지막 업데이트 <b id="updatedAt">—</b></span>
+        <button class="refresh" data-refresh title="새로고침"><span class="ric">↻</span></button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<button class="refresh floating-refresh" data-refresh title="새로고침">
+  <span class="ric">↻</span>
+</button>
+
+<script src="./korea-map.js"></script>
+<script>
+  // === Sheets gviz fetch ===
+  const SHEET_ID = '1Y24Z74Dep-F567_8FKL-j81xawA-LF_kP9bDzf-7-8Q';
+  const TAB = 'data';
+
+  async function fetchSheetRows() {
+    // cache-busting timestamp 로 강제 새 fetch (특히 새로고침 시)
+    const ts = Date.now();
+    const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(TAB)}&range=A1:D2000&t=${ts}`;
+    const res = await fetch(url, { cache: 'no-store' });
+    const text = await res.text();
+    const m = text.match(/setResponse\(([\s\S]+?)\);?\s*$/);
+    if (!m) throw new Error('Sheets 응답 파싱 실패');
+    const data = JSON.parse(m[1]);
+    return (data.table.rows || []).map(r => (r.c || []).map(c => c ? (c.v ?? '') : ''));
+  }
+
+  function parseSheet(rows) {
+    const out = {
+      goal: 1042, total: 0, participants: 0, contributors: 0,
+      peak_hour: null, peak_cnt: 0,
+      hourly: new Array(24).fill(0), cumulative: new Array(24).fill(0),
+      content_mix: [], region_mix: [], top5: [],
+      percent: 0, avg_per_contributor: 0, fetched_at_kst: '',
+    };
+    rows.forEach(([type, key, label, value]) => {
+      const v = value === '' ? null : value;
+      switch (type) {
+        case 'total': out.total = +v; break;
+        case 'participants': out.participants = +v; break;
+        case 'contributors': out.contributors = +v; break;
+        case 'hour': out.hourly[+key] = +v; break;
+        case 'content': out.content_mix.push({ order: +key, label: String(label || ''), cnt: +v }); break;
+        case 'region': out.region_mix.push({ label: String(label || ''), cnt: +v }); break;
+        case 'top': out.top5.push({ rank: +key, nickname: String(label || ''), cnt: +v }); break;
+        case 'goal': out.goal = +v; break;
+        case 'updated': out.fetched_at_kst = String(v || ''); break;
+      }
+    });
+    out.percent = out.goal > 0 ? Math.round(out.total / out.goal * 1000) / 10 : 0;
+    out.avg_per_contributor = out.contributors > 0 ? Math.round(out.total / out.contributors * 10) / 10 : 0;
+    let running = 0, peakH = null, peakC = -1;
+    for (let h = 0; h < 24; h++) {
+      running += out.hourly[h];
+      out.cumulative[h] = running;
+      if (out.hourly[h] > peakC) { peakC = out.hourly[h]; peakH = h; }
+    }
+    out.peak_hour = peakH;
+    out.peak_cnt = Math.max(0, peakC);
+    out.content_mix.sort((a, b) => a.order - b.order);
+    out.region_mix.sort((a, b) => b.cnt - a.cnt);
+    out.top5.sort((a, b) => a.rank - b.rank);
+    return out;
+  }
+
+  // === 차트/렌더 ===
+  const fmt = n => Number(n).toLocaleString('ko-KR');
+  const $ = id => document.getElementById(id);
+
+  let chart;
+  function ensureChart() {
+    if (chart) return chart;
+    const ctx = $('hourlyChart').getContext('2d');
+    chart = new Chart(ctx, {
+      data: {
+        labels: Array.from({ length: 24 }, (_, i) => i + '시'),
+        datasets: [
+          { type: 'bar', label: '시간당 등록', data: new Array(24).fill(0),
+            backgroundColor: 'rgba(12, 118, 247, 0.85)', borderRadius: 6, yAxisID: 'y', order: 2 },
+          { type: 'line', label: '누적', data: new Array(24).fill(0),
+            borderColor: '#0A5FCC', backgroundColor: 'rgba(12, 118, 247, 0.10)',
+            borderWidth: 4, fill: true, tension: 0.35, pointRadius: 0, yAxisID: 'y1', order: 1 },
+        ],
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false, animation: { duration: 600 },
+        plugins: {
+          legend: { labels: { color: '#1a1a1a', font: { size: 16, weight: '600' }, boxWidth: 16, padding: 14 } },
+          tooltip: { backgroundColor: 'rgba(26,26,26,0.92)', titleFont: { size: 13 }, bodyFont: { size: 13 } },
+        },
+        scales: {
+          x: { ticks: { color: '#888', font: { size: 14 }, autoSkip: false, callback(v, i) { return i % 2 === 0 ? this.getLabelForValue(v) : ''; } }, grid: { color: 'rgba(0,0,0,0.04)' } },
+          y: { position: 'left', beginAtZero: true, ticks: { color: '#0C76F7', font: { size: 14, weight: '600' } }, grid: { color: 'rgba(0,0,0,0.04)' }, title: { display: true, text: '시간당', color: '#0C76F7', font: { size: 14, weight: '600' } } },
+          y1: { position: 'right', beginAtZero: true, ticks: { color: '#0A5FCC', font: { size: 14, weight: '600' } }, grid: { drawOnChartArea: false }, title: { display: true, text: '누적', color: '#0A5FCC', font: { size: 14, weight: '600' } } },
+        },
+      },
+    });
+    return chart;
+  }
+
+  function setBusy(busy) {
+    document.querySelectorAll('[data-refresh]').forEach(b => {
+      b.disabled = busy;
+      b.querySelector('.ric').innerHTML = busy ? '<span class="spin">↻</span>' : '↻';
+    });
+  }
+
+  async function load() {
+    setBusy(true);
+    try {
+      const rows = await fetchSheetRows();
+      // 헤더 행 제거 (gviz는 헤더가 cols로 빠지지만 안전하게)
+      const data = parseSheet(rows.filter(r => r[0] !== 'type'));
+      $('loading').style.display = 'none';
+      $('main').style.display = '';
+      render(data);
+    } catch (e) {
+      console.error(e);
+      $('loading').textContent = '데이터를 불러오지 못했어요: ' + (e.message || e);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function render(d) {
+    $('heroTotal').textContent = fmt(d.total);
+    $('heroGoal').textContent = fmt(d.goal);
+    $('heroPct').textContent = d.percent.toFixed(1) + '%';
+    const achieved = d.total >= d.goal;
+    $('heroStatus').textContent = achieved ? '🎉 목표 달성!' : (d.percent.toFixed(1) + '% 도달');
+    $('heroLabel').textContent = achieved ? '🎉 우리가 함께 정복한 장소' : '⚡ 우리가 함께 정복한 장소';
+
+    $('kpiParticipants').textContent = fmt(d.participants);
+    $('kpiContributors').textContent = fmt(d.contributors);
+    $('kpiAvg').textContent = d.avg_per_contributor;
+    $('kpiPeak').textContent = (d.peak_hour != null) ? d.peak_hour : '—';
+    $('kpiPeakCnt').textContent = fmt(d.peak_cnt);
+
+    const c = ensureChart();
+    c.data.datasets[0].data = d.hourly;
+    c.data.datasets[1].data = d.cumulative;
+    c.update();
+
+    const mixEl = $('contentMix');
+    const max = Math.max(1, ...d.content_mix.map(m => m.cnt));
+    mixEl.innerHTML = d.content_mix.map(m => `
+      <div class="mix-row">
+        <div class="mix-head"><span class="label">${escapeHtml(m.label)}</span><span class="val">${fmt(m.cnt)}개</span></div>
+        <div class="mix-bar"><div class="mix-fill" style="width:${(m.cnt / max * 100).toFixed(1)}%"></div></div>
+      </div>
+    `).join('');
+
+    const list = $('topList');
+    if (!d.top5.length) {
+      list.innerHTML = '<div class="note">아직 집계 가능한 크러셔가 없어요.</div>';
+    } else {
+      list.innerHTML = d.top5.map(t => `
+        <div class="top-row r${t.rank}">
+          <div class="badge">${t.rank}</div>
+          <div class="top-name">${escapeHtml(t.nickname)}</div>
+          <div class="top-cnt">${fmt(t.cnt)}<span class="u">개</span></div>
+        </div>
+      `).join('');
+    }
+
+    if (typeof renderKoreaMap === 'function') {
+      renderKoreaMap(d.region_mix || []);
+    }
+
+    $('updatedAt').textContent = (d.fetched_at_kst || '').slice(11, 16) || '—';
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, ch => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+    })[ch]);
+  }
+
+  document.querySelectorAll('[data-refresh]').forEach(b => b.addEventListener('click', load));
+  load();
+</script>
+</body>
+</html>
