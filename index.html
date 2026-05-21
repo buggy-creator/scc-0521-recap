@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=1080, initial-scale=1" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>0521 세계 접근성의 날 챌린지 — 결산</title>
 <meta property="og:title" content="0521 세계 접근성의 날 챌린지 — 결산" />
 <meta property="og:description" content="계단뿌셔클럽 크러셔들이 함께 정복한 5월 21일의 발자취" />
@@ -25,7 +25,7 @@
 
   * { margin: 0; padding: 0; box-sizing: border-box; }
   html, body {
-    background: #e9ecef;
+    background: var(--bg);
     color: var(--text);
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Apple SD Gothic Neo', sans-serif;
     -webkit-font-smoothing: antialiased;
@@ -34,15 +34,18 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: 24px 0;
   }
 
   .canvas {
-    width: 1080px;
+    width: 100%;
+    max-width: 1080px;
     background: var(--bg);
     position: relative;
     overflow: hidden;
-    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.18);
+  }
+  @media (min-width: 1100px) {
+    body { padding: 24px 0; background: #e9ecef; }
+    .canvas { box-shadow: 0 30px 80px rgba(0, 0, 0, 0.18); }
   }
 
   .header {
@@ -171,10 +174,84 @@
     text-align: center; padding: 80px 20px; color: var(--sub); font-size: 22px;
   }
 
-  @media (max-width: 1100px) {
-    .canvas { transform: scale(0.5); transform-origin: top center; margin-bottom: -50vh; }
-    body { padding-bottom: 60px; }
-    .floating-refresh { right: 12px; bottom: 12px; }
+  /* ===== 모바일 (~ 720px) ===== */
+  @media (max-width: 720px) {
+    .header { padding: 36px 20px 40px; }
+    .header h1 { font-size: 14px; letter-spacing: 2px; }
+    .header h2 { font-size: 24px; margin-top: 6px; letter-spacing: -0.5px; }
+    .header .date { font-size: 13px; margin-top: 8px; }
+
+    .content { padding: 16px 16px 24px; }
+    .card { padding: 20px 18px; margin-bottom: 14px; border-radius: 16px; }
+    .card-title { font-size: 14px; margin-bottom: 12px; gap: 6px; }
+    .card-title .ico { font-size: 18px; }
+
+    .hero-card { padding: 28px 20px; }
+    .hero-card .label { font-size: 15px; }
+    .hero-card .big { font-size: 80px; letter-spacing: -3px; margin: 8px 0 4px; }
+    .hero-card .big .unit { font-size: 28px; margin-left: 4px; letter-spacing: 0; }
+    .hero-card .goal-line { font-size: 14px; }
+    .hero-card .pct { font-size: 18px; padding: 7px 18px; margin-top: 12px; }
+
+    .kpis { grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+    .kpi { padding: 16px 16px; border-radius: 14px; }
+    .kpi .k-label { font-size: 12px; margin-bottom: 8px; }
+    .kpi .k-label .k-sub { font-size: 10px; margin-top: 1px; }
+    .kpi .k-value { font-size: 24px; }
+    .kpi .k-value .unit { font-size: 12px; }
+
+    .chart-wrap { height: 220px; }
+
+    .mix-head { font-size: 13px; margin-bottom: 6px; }
+    .mix-bar { height: 10px; }
+    .mix-row { margin-bottom: 12px; }
+
+    /* 지역: 세로 스택 */
+    .region-wrap { grid-template-columns: 1fr; gap: 16px; }
+    .map-svg { max-width: 320px; margin: 0 auto; }
+    .region-row { grid-template-columns: 90px 1fr 50px; gap: 8px; font-size: 13px; }
+    .region-row .rbar-wrap { height: 8px; }
+
+    /* Top 5 */
+    .top-row { padding: 12px 14px; gap: 12px; border-radius: 14px; }
+    .top-row.r1 { padding: 18px 16px; }
+    .badge { width: 40px; height: 40px; font-size: 17px; }
+    .top-row.r1 .badge { width: 52px; height: 52px; font-size: 22px; }
+    .top-row.r2 .badge { width: 46px; height: 46px; font-size: 20px; }
+    .top-row.r3 .badge { width: 44px; height: 44px; font-size: 19px; }
+    .top-name { font-size: 17px; }
+    .top-row.r1 .top-name { font-size: 22px; }
+    .top-cnt { font-size: 18px; }
+    .top-row.r1 .top-cnt { font-size: 24px; }
+    .top-cnt .u { font-size: 11px; margin-left: 2px; }
+
+    .thanks-card .ico-big { font-size: 36px; margin-bottom: 8px; }
+    .thanks-card .title { font-size: 20px; margin-bottom: 10px; }
+    .thanks-card .body { font-size: 14px; line-height: 1.55; }
+
+    .footer { padding: 16px 0 0; }
+    .updated { font-size: 12px; }
+    button.refresh { width: 40px; height: 40px; font-size: 18px; }
+
+    .floating-refresh { right: 14px; bottom: 14px; }
+    .note { font-size: 12px; }
+    .loading { padding: 40px 16px; font-size: 14px; }
+  }
+
+  /* ===== 작은 태블릿 (720~1100) ===== */
+  @media (min-width: 721px) and (max-width: 1100px) {
+    .header { padding: 56px 40px 60px; }
+    .header h2 { font-size: 42px; }
+    .header h1 { font-size: 22px; }
+    .header .date { font-size: 18px; }
+    .content { padding: 28px 32px 40px; }
+    .card { padding: 28px 30px; }
+    .hero-card .big { font-size: 120px; }
+    .hero-card .big .unit { font-size: 44px; }
+    .kpi .k-value { font-size: 34px; }
+    .chart-wrap { height: 280px; }
+    .region-wrap { grid-template-columns: 420px 1fr; }
+    .map-svg { max-width: 420px; }
   }
 </style>
 </head>
